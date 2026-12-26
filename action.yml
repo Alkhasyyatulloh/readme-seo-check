@@ -1,0 +1,21 @@
+name: 'README SEO Check'
+description: 'Check README has H1, install, usage, and examples sections for discoverability.'
+author: 'Al Kh'
+branding:
+  icon: 'search'
+  color: 'blue'
+inputs:
+  path:
+    description: 'Path to README'
+    required: false
+    default: 'README.md'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        f="${{ inputs.path }}"; fail=0
+        grep -q '^# ' "$f" || { echo "::warning::README missing H1"; fail=1; }
+        grep -qi 'install' "$f" || { echo "::warning::README missing Install section"; fail=1; }
+        grep -qi 'usage\|example' "$f" || { echo "::warning::README missing Usage/Examples"; fail=1; }
+        [ "$fail" = 0 ] && echo "README SEO Check passed" || echo "README SEO Check found gaps"
